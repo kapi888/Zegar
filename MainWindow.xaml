@@ -16,7 +16,7 @@
 
         <StackPanel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock x:Name="TekstGodzina" 
-                       Text="00:00"
+                       Text="00:00:00"
                        FontSize="24"
                        Foreground="Blue"
                        HorizontalAlignment="Center"/>
@@ -29,16 +29,22 @@
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
-            <Button Content="Pogoda Warszawa" Width="100" Margin="5" Tag="https://api.open-meteo.com/v1/forecast?latitude=52.2297&amp;longitude=21.0122&amp;current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&amp;timezone=Europe/Warsaw" Click="BtnPogoda_Click"/>
-            <Button Content="Pogoda Gdansk" Width="100" Margin="5" Tag="https://api.open-meteo.com/v1/forecast?latitude=54.3522&amp;longitude=18.6466&amp;current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&amp;timezone=Europe/Warsaw" Click="BtnPogoda_Click"/>
+            <Button Content="Pogoda Warszawa" Width="120" Margin="5" 
+            Tag="https://api.open-meteo.com/v1/forecast?latitude=52.2297&amp;longitude=21.0122&amp;current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&amp;timezone=Europe/Warsaw" 
+            Click="BtnPogoda_Click"/>
+            <Button Content="Pogoda Gdansk" Width="120" Margin="5" 
+            Tag="https://api.open-meteo.com/v1/forecast?latitude=54.3522&amp;longitude=18.6466&amp;current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&amp;timezone=Europe/Warsaw" 
+            Click="BtnPogoda_Click"/>
         </StackPanel>
 
         <TextBlock x:Name="TekstWynik" 
                    Text="Wynik: -"
-                   FontSize="20"
+                   FontSize="16"
                    Foreground="White"
                    HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
+                   VerticalAlignment="Top"
+                   TextWrapping="Wrap"
+                   Margin="20"
                    Grid.Row="2"/>
     </Grid>
 </Window>

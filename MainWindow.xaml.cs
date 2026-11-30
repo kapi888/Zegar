@@ -28,7 +28,7 @@ namespace Zegar
             OdswiezCzas();
 
             czasomierz = new DispatcherTimer();
-            czasomierz.Interval = TimeSpan.FromSeconds(30);
+            czasomierz.Interval = TimeSpan.FromSeconds(1);
             czasomierz.Tick += Czasomierz_Tykniecie;
             czasomierz.Start();
         }
@@ -42,7 +42,7 @@ namespace Zegar
         {
             DateTime teraz = DateTime.Now;
 
-            TekstGodzina.Text = teraz.ToString("HH:mm");
+            TekstGodzina.Text = teraz.ToString("HH:mm:ss");
             TekstData.Text = teraz.ToString("dddd d MMMM yyyy", Polska);
         }
 
@@ -52,9 +52,12 @@ namespace Zegar
             {
                 try
                 {
-                    TekstWynik.Text = "Pobieranie danych...";
+                    TekstWynik.Text = "Pobieram...";
                     string jsonOdpowiedz = await httpClient.GetStringAsync(url);
-                    TekstWynik.Text = jsonOdpowiedz;
+
+                    string czasPobrania = DateTime.Now.ToString("HH:mm:ss");
+
+                    TekstWynik.Text = $"{jsonOdpowiedz}\n\nPobrano o {czasPobrania}";
                 }
                 catch (Exception ex)
                 {
