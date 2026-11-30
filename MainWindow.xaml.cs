@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Net.Http;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,6 +18,9 @@ namespace Zegar
     {
         private readonly DispatcherTimer czasomierz;
         private readonly CultureInfo Polska = new CultureInfo("pl-PL");
+
+        private static readonly HttpClient httpClient = new HttpClient();
+
         public MainWindow()
         {
             InitializeComponent();
@@ -40,6 +44,23 @@ namespace Zegar
 
             TekstGodzina.Text = teraz.ToString("HH:mm");
             TekstData.Text = teraz.ToString("dddd d MMMM yyyy", Polska);
+        }
+
+        private async void BtnPogoda_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button przycisk && przycisk.Tag is string url)
+            {
+                try
+                {
+                    TekstWynik.Text = "Pobieranie danych...";
+                    string jsonOdpowiedz = await httpClient.GetStringAsync(url);
+                    TekstWynik.Text = jsonOdpowiedz;
+                }
+                catch (Exception ex)
+                {
+                    TekstWynik.Text = $"Błąd pobierania: {ex.Message}";
+                }
+            }
         }
     }
 }
