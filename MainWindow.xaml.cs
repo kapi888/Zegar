@@ -1,15 +1,9 @@
-﻿using System.Globalization;
+﻿using System.Diagnostics;
+using System.Globalization;
 using System.Net.Http;
-using System.Text;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 using System.Windows.Threading;
 
 namespace Zegar
@@ -20,8 +14,6 @@ namespace Zegar
         private readonly CultureInfo Polska = new CultureInfo("pl-PL");
 
         private static readonly HttpClient httpClient = new HttpClient();
-
-        // Zmienna przechowująca liczbę pobrań
         private int licznikPobran = 0;
 
         public MainWindow()
@@ -56,10 +48,23 @@ namespace Zegar
                 try
                 {
                     TekstWynik.Text = "Pobieram...";
+
+                    Stopwatch stoper = Stopwatch.StartNew();
                     string jsonOdpowiedz = await httpClient.GetStringAsync(url);
+                    stoper.Stop();
+
+                    using JsonDocument doc = JsonDocument.Parse(jsonOdpowiedz);
+                    JsonElement current = doc.RootElement.GetProperty("current");
+  
+                    double wilgotnosc = current.GetProperty("relative_humidity_2m").GetDouble();              
+
                     licznikPobran++;
                     string czasPobrania = DateTime.Now.ToString("HH:mm:ss");
-                    TekstWynik.Text = $"{jsonOdpowiedz}\n\nPobrano o {czasPobrania} | Liczba pobrań: {licznikPobran}";
+                    string czasTrwania = stoper.Elapsed.TotalSeconds.ToString("F2", Polska);
+
+                    TekstWynik.Text = $"Aktualna pogoda:\n" +
+                                      $"- Wilgotność: {wilgotnosc} %\n" +
+                                      $"Pobrano o {czasPobrania} | Pobrano w {czasTrwania} s | Liczba pobrań: {licznikPobran}";
                 }
                 catch (Exception ex)
                 {
