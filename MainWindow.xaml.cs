@@ -21,6 +21,9 @@ namespace Zegar
 
         private static readonly HttpClient httpClient = new HttpClient();
 
+        // Zmienna przechowująca liczbę pobrań
+        private int licznikPobran = 0;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -54,10 +57,9 @@ namespace Zegar
                 {
                     TekstWynik.Text = "Pobieram...";
                     string jsonOdpowiedz = await httpClient.GetStringAsync(url);
-
+                    licznikPobran++;
                     string czasPobrania = DateTime.Now.ToString("HH:mm:ss");
-
-                    TekstWynik.Text = $"{jsonOdpowiedz}\n\nPobrano o {czasPobrania}";
+                    TekstWynik.Text = $"{jsonOdpowiedz}\n\nPobrano o {czasPobrania} | Liczba pobrań: {licznikPobran}";
                 }
                 catch (Exception ex)
                 {
