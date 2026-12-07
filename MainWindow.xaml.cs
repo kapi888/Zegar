@@ -48,6 +48,7 @@ namespace Zegar
                 try
                 {
                     TekstWynik.Text = "Pobieram...";
+                    string nazwaMiasta = przycisk.Content.ToString() ?? "Nieznane";
 
                     Stopwatch stoper = Stopwatch.StartNew();
                     string jsonOdpowiedz = await httpClient.GetStringAsync(url);
@@ -55,28 +56,53 @@ namespace Zegar
 
                     using JsonDocument doc = JsonDocument.Parse(jsonOdpowiedz);
                     JsonElement current = doc.RootElement.GetProperty("current");
-  
-                    double wilgotnosc = current.GetProperty("relative_humidity_2m").GetDouble();          
+
+                    double wilgotnosc = current.GetProperty("relative_humidity_2m").GetDouble();
                     double temperatura = current.GetProperty("temperature_2m").GetDouble();
                     double predkoscWiatru = current.GetProperty("wind_speed_10m").GetDouble();
-                    double kodPogody = current.GetProperty("weathercode").GetDouble();
+                    int kodPogody = current.GetProperty("weather_code").GetInt32();
+                    double tempOdczuwalna = current.GetProperty("apparent_temperature").GetDouble();    
 
                     licznikPobran++;
                     string czasPobrania = DateTime.Now.ToString("HH:mm:ss");
                     string czasTrwania = stoper.Elapsed.TotalSeconds.ToString("F2", Polska);
+                    string opisPogody = PobierzOpisPogody(kodPogody);
 
-                    TekstWynik.Text = $"Aktualna pogoda:\n" +
-                                      $"- Wilgotność: {wilgotnosc} %\n" +
-                                      $"- Temperatura: {temperatura} °C\n" +
-                                      $"- Prędkość wiatru: {predkoscWiatru} km/h\n" +
-                                      $"- Kod pogody: {kodPogody}\n" +
-                                      $"Pobrano o {czasPobrania} | Pobrano w {czasTrwania} s | Liczba pobrań: {licznikPobran}";
+                    TekstWynik.Text = "Aktualna pogoda:";
+                    TekstMiasto.Text = $"Miasto: {nazwaMiasta}";
+                    TekstTemperatura.Text = $"Temperatura: {temperatura.ToString("F1", Polska)} °C";
+                    TekstWiatr.Text = $"Prędkość wiatru: {predkoscWiatru.ToString("F1", Polska)} km/h";
+                    TekstWilgotnosc.Text = $"Wilgotność: {wilgotnosc} %";
+                    TekstOdczuwalna.Text = $"Temperatura odczuwalna: {tempOdczuwalna.ToString("F1", Polska)} °C";
+                    TekstKod.Text = $"Stan pogody: {opisPogody} (kod: {kodPogody})";
+                    TekstStatystyki.Text = $"Pobrano o {czasPobrania} | Czas: {czasTrwania} s | Liczba pobrań: {licznikPobran}";
                 }
                 catch (Exception ex)
                 {
                     TekstWynik.Text = $"Błąd pobierania: {ex.Message}";
+                    TekstMiasto.Text = "Miasto: -";
+                    TekstTemperatura.Text = "Temperatura: -";
+                    TekstWiatr.Text = "Prędkość wiatru: -";
+                    TekstWilgotnosc.Text = "Wilgotność: -";
+                    TekstOdczuwalna.Text = "Temperatura odczuwalna: -";
+                    TekstKod.Text = "Stan pogody: -";
+                    TekstStatystyki.Text = "";
                 }
             }
+        }
+
+        private string PobierzOpisPogody(int kod)
+        {
+            return kod switch
+            {
+                0 => "Bezchmurnie",
+                >= 1 and <= 3 => "Zachmurzenie",
+                45 or 48 => "Mgła",
+                >= 61 and <= 65 => "Deszcz",
+                >= 71 and <= 75 => "Śnieg",
+                95 => "Burza",
+                _ => "Nieznana pogoda"
+            };
         }
     }
 }
