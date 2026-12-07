@@ -56,7 +56,10 @@ namespace Zegar
                     using JsonDocument doc = JsonDocument.Parse(jsonOdpowiedz);
                     JsonElement current = doc.RootElement.GetProperty("current");
   
-                    double wilgotnosc = current.GetProperty("relative_humidity_2m").GetDouble();              
+                    double wilgotnosc = current.GetProperty("relative_humidity_2m").GetDouble();          
+                    double temperatura = current.GetProperty("temperature_2m").GetDouble();
+                    double predkoscWiatru = current.GetProperty("wind_speed_10m").GetDouble();
+                    double kodPogody = current.GetProperty("weathercode").GetDouble();
 
                     licznikPobran++;
                     string czasPobrania = DateTime.Now.ToString("HH:mm:ss");
@@ -64,6 +67,9 @@ namespace Zegar
 
                     TekstWynik.Text = $"Aktualna pogoda:\n" +
                                       $"- Wilgotność: {wilgotnosc} %\n" +
+                                      $"- Temperatura: {temperatura} °C\n" +
+                                      $"- Prędkość wiatru: {predkoscWiatru} km/h\n" +
+                                      $"- Kod pogody: {kodPogody}\n" +
                                       $"Pobrano o {czasPobrania} | Pobrano w {czasTrwania} s | Liczba pobrań: {licznikPobran}";
                 }
                 catch (Exception ex)
